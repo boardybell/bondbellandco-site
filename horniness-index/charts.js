@@ -17,7 +17,8 @@ const svg = (W, H, label, body) => `<svg width="100%" height="${H}" viewBox="0 0
 
 // Company mark inside a chart: cream tile with the logo, or the dashboard's text identifier.
 export function svgLogo(ticker, x, y, s = 20) {
-  const [file, accent] = BRANDS[(ticker || '').toUpperCase()] ?? [null, '#c7ad76'];
+  const t = (ticker || '').toUpperCase();
+  const [file, accent] = (Object.hasOwn(BRANDS, t) && BRANDS[t]) || [null, '#c7ad76'];
   const r = Math.max(4, Math.round(s * 0.2)), pad = Math.max(2, Math.round(s * 0.12));
   if (file) return `<g><rect x="${x}" y="${y}" width="${s}" height="${s}" rx="${r}" fill="#f4f1e8"/><image href="brands/${file}" x="${x + pad}" y="${y + pad}" width="${s - 2 * pad}" height="${s - 2 * pad}" preserveAspectRatio="xMidYMid meet"${ticker === 'NSC' ? ' style="filter:brightness(0)"' : ''}/></g>`;
   return `<g><rect x="${x}" y="${y}" width="${s}" height="${s}" rx="${r}" fill="#18232d" stroke="${accent}66"/>${txt(x + s / 2, y + s * 0.66, ticker === 'BP' ? 'bp' : ticker.slice(0, 4), { size: Math.round(s * 0.42), fill: accent, anchor: 'middle', weight: 700 })}</g>`;

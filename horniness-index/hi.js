@@ -29,7 +29,7 @@ const ext = (url, label, cls = 'source-link') => { const u = https(url); return 
 // ── company marks (dashboard's CompanyBrand, local files) ─────
 const BRANDS = { NESN: ['nestle.svg', '#807363'], KSS: ['kohls.png', '#8d184b'], WWE: ['wwe.svg', '#d91c2d'], NSC: ['norfolk-southern.svg', '#7f9cab'], BP: [null, '#7bac54'], CBOE: ['cboe.svg', '#00a7d8'], MCD: ['mcdonalds.svg', '#e9b531'], CBS: ['cbs.svg', '#7089b3'], WYNN: ['wynn.png', '#ad8b5e'], INTC: ['intel.svg', '#0071c5'], LULU: ['lululemon.svg', '#c52a3b'], BBY: ['bestbuy.png', '#e8c548'], HPQ: ['hp.svg', '#0096d6'], AAPL: ['apple.svg', '#a3b2c1'], MSFT: [null, '#76b9ba'], SBUX: ['starbucks.svg', '#00754a'] };
 function brand(ticker = '', name = '', size = 40) {
-  const t = ticker.toUpperCase(), [file, accent] = BRANDS[t] ?? [null, '#c7ad76'];
+  const t = ticker.toUpperCase(), [file, accent] = (Object.hasOwn(BRANDS, t) && BRANDS[t]) || [null, '#c7ad76'];
   const box = `width:${size}px;height:${size}px;min-width:${size}px;display:inline-flex;align-items:center;justify-content:center;border-radius:${Math.max(7, Math.round(size * 0.19))}px;overflow:hidden;flex-shrink:0;box-shadow:0 2px 7px #00000015;`;
   if (file) return `<span class="company-brand has-logo" title="${esc(name)}" style="${box}background:#f4f1e8;border:1px solid #ffffff24;padding:${Math.max(4, Math.round(size * 0.12))}px"><img class="company-brand-logo" src="brands/${file}" alt="${esc(name)} logo" loading="lazy" decoding="async" style="display:block;width:100%;height:100%;object-fit:contain;filter:${t === 'NSC' ? 'brightness(0)' : 'none'}"></span>`;
   const label = t === 'BP' ? 'bp' : (t || '?').slice(0, 4);
@@ -50,7 +50,7 @@ const VISUALS = {
   Leadership: ['visuals/leadership.webp', 'Users', 'Departures, succession, and disruption'],
   'Legal & financial': ['visuals/legal-financial.webp', 'Scale', 'Proceedings and disclosed consequences'],
 };
-const visualFor = (cat) => VISUALS[cat] ?? VISUALS.Governance;
+const visualFor = (cat) => (Object.hasOwn(VISUALS, cat) && VISUALS[cat]) || VISUALS.Governance;
 // One conceptual illustration per case (visuals/cases/<id>.webp); the category image is the fallback.
 const CASE_ART = new Set(['bestbuy-dunn-2012', 'bp-looney-2023', 'cboe-tilly-2023', 'cbs-moonves-2018', 'hp-hurd-2010', 'intel-krzanich-2018', 'kohls-buchanan-2025', 'lululemon-potdevin-2018', 'mcd-easterbrook-2019', 'nestle-freixe-2025', 'norfolk-shaw-2024', 'wwe-mcmahon-sec-2025', 'wynn-governance-2018']);
 const artFor = (c) => (CASE_ART.has(c.id) ? `visuals/cases/${c.id}.webp` : visualFor(c.category)[0]);
@@ -65,7 +65,8 @@ let view = 'overview', valuationId = 'mcd-easterbrook-2019';
 
 function readUrl() {
   const p = new URLSearchParams(location.search);
-  view = VIEWS[p.get('view')] ? p.get('view') : 'overview';
+  // Own keys only: ?view=constructor / __proto__ must not match Object.prototype.
+  view = Object.hasOwn(VIEWS, p.get('view') ?? '') ? p.get('view') : 'overview';
   if (p.get('case') && byId.has(p.get('case'))) valuationId = p.get('case');
 }
 function go(v, { caseId, push = true, scroll = true } = {}) {
@@ -81,7 +82,7 @@ function drawCharts() {
   root.querySelectorAll('[data-chart]').forEach((el) => {
     const spec = CHARTS.get(el.dataset.chart); if (!spec) return;
     const cs = getComputedStyle(el), W = Math.max(240, el.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight)), H = Math.max(150, el.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom));
-    el.innerHTML = KINDS[spec.kind] ? KINDS[spec.kind](spec, W, H) : spec.kind === 'bar' ? barSvg(spec, W, H) : lineSvg(spec, W, H);
+    el.innerHTML = Object.hasOwn(KINDS, spec.kind) ? KINDS[spec.kind](spec, W, H) : spec.kind === 'bar' ? barSvg(spec, W, H) : lineSvg(spec, W, H);
     bindTips(el);
   });
 }
