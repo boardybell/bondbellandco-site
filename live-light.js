@@ -3,7 +3,7 @@
 
   const canvas = document.getElementById('live-light');
   const caption = document.getElementById('live-light-caption');
-  if (!canvas || !caption || new URLSearchParams(location.search).get('light') === 'off') return;
+  if (!canvas || new URLSearchParams(location.search).get('light') === 'off') return;
   const hero = canvas.parentElement;
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const clock = new Intl.DateTimeFormat('en-US', {
@@ -275,7 +275,7 @@
     stopped = true;
     cancelFrame();
     canvas.hidden = true;
-    caption.hidden = true;
+    if (caption) caption.hidden = true;
   }
 
   function compile(type, source) {
@@ -340,7 +340,7 @@
       opacity = reduced.matches ? 1 : 0;
       canvas.style.opacity = opacity;
       canvas.hidden = false;
-      caption.hidden = false;
+      if (caption) caption.hidden = false;
       if (!hero.clientWidth || !hero.clientHeight) return fallback();
       draw(now);
       if (gl.isContextLost() || gl.getError() !== gl.NO_ERROR) return fallback();
@@ -374,7 +374,7 @@
     if (minute !== shownMinute) {
       shownMinute = minute;
       const time = clock.format(now).toLowerCase().replace(/\s+/g, ' ');
-      caption.textContent = 'Fort Wayne, ' + time + '. ' + description(sun, moon, phase);
+      if (caption) caption.textContent = 'Fort Wayne, ' + time + '. ' + description(sun, moon, phase);
     }
 
     gl.uniform2f(uniforms.Pointer, pointer[0] * 4.6 / width, pointer[1] * 3.6 / height);
